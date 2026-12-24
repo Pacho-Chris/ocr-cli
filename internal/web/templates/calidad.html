@@ -1,0 +1,22 @@
+<details class="quality quality-{{.Estado}}"{{if ne .Estado "ok"}} open{{end}}>
+  <summary>{{.Titulo}}</summary>
+  {{if .Resumen}}<small>{{.Resumen}}</small>{{end}}
+  {{if .Error}}<p class="quality-error">{{.Error}}</p>{{end}}
+  {{if .Problemas}}
+  <ul class="quality-problems">
+    {{range .Problemas}}
+    <li class="qp qp-{{.Severidad}}">
+      <p>{{.Mensaje}}</p>
+      {{if .Sugerencias}}
+      <ul class="quality-tips">
+        {{range .Sugerencias}}<li>{{.}}</li>{{end}}
+      </ul>
+      {{end}}
+    </li>
+    {{end}}
+  </ul>
+  {{end}}
+  {{if eq .Estado "rechazada"}}
+  <p class="quality-note">Podés reemplazar la foto o confirmar al extraer para continuar igual.</p>
+  {{end}}
+</details>

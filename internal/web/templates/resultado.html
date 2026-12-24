@@ -1,0 +1,50 @@
+<article class="resultado" data-formato="{{.Formato}}">
+  <header class="result-head">
+    <div>
+      <h2>{{if .Nombre}}{{.Nombre}}{{else}}Datos extraídos{{end}}</h2>
+      {{if .Numero}}<p class="numero">{{.Numero}}</p>{{end}}
+      <p class="fuentes">Formato: {{.Formato}}</p>
+      {{if .IA}}<p class="fuentes ia-status">{{.IA}}</p>{{end}}
+    </div>
+  </header>
+
+  {{if .HasDiscrep}}
+  <section class="issues" aria-label="Discrepancias">
+    <h3>Posibles discrepancias entre fuentes</h3>
+    {{range .Discrepancies}}
+    <div class="issue">
+      <div class="issue-head">
+        <strong>{{.Field}}</strong>
+      </div>
+      <p>Se usó <strong>{{.Value}}</strong> (fuente: {{.Source}}).</p>
+      <ul class="values">
+        {{range .Values}}<li><span>{{.Source}}</span>{{.Value}}</li>{{end}}
+      </ul>
+    </div>
+    {{end}}
+  </section>
+  {{end}}
+
+  {{range .Groups}}
+  <section class="group">
+    <h3>{{.Title}}</h3>
+    <dl class="fields">
+      {{range .Rows}}
+      <div class="field{{if .Empty}} is-empty{{end}}">
+        <dt>{{.Label}}</dt>
+        <dd>{{.Value}}</dd>
+      </div>
+      {{end}}
+    </dl>
+  </section>
+  {{end}}
+
+    <div class="json-actions">
+      <button type="button" class="copy" data-copy>Copiar JSON</button>
+      <button type="button" class="copy" data-download>Descargar JSON</button>
+    </div>
+  <details class="json">
+    <summary>{{.JSONTitulo}}</summary>
+    <pre id="json-salida">{{.JSON}}</pre>
+  </details>
+</article>

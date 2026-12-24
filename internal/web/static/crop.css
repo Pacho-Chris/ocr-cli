@@ -1,0 +1,87 @@
+.crop-modal {
+  width: min(960px, 94vw);
+  max-height: 94vh;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 70px -20px rgba(0, 0, 0, .55);
+}
+.crop-modal::backdrop { background: rgba(10, 22, 26, .68); }
+.crop-modal-inner { display: grid; gap: 12px; padding: 16px; }
+.crop-modal-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.crop-modal-head h3 { margin: 0; font-size: 1.2rem; }
+.crop-hint { margin: 0; color: var(--muted); font-size: .84rem; }
+.crop-stage-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 120px;
+  padding: 18px;
+  border-radius: 8px;
+  background: #10262b;
+  overflow: hidden;
+}
+.crop-stage {
+  position: relative;
+  display: inline-block;
+  line-height: 0;
+  max-width: 100%;
+  touch-action: none;
+  user-select: none;
+}
+.crop-stage img {
+  display: block;
+  max-width: 100%;
+  max-height: 62vh;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
+.crop-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.crop-lines polygon {
+  fill: rgba(20, 80, 107, .16);
+  stroke: #ffd166;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.crop-handle {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  padding: 0;
+  border: 2px solid #10262b;
+  border-radius: 50%;
+  background: #ffd166;
+  cursor: grab;
+  touch-action: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .4);
+}
+.crop-handle:active { cursor: grabbing; }
+.crop-handle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.crop-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.crop-actions button {
+  font: inherit;
+  font-size: .86rem;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  cursor: pointer;
+}
+.crop-actions button.primary-action { background: var(--blue); border-color: var(--blue); color: #fff; }
+.crop-actions button:hover { border-color: var(--blue); }
+.crop-status { margin: 0; font-size: .82rem; color: var(--muted); }
+.crop-status.warn { color: var(--amber); }
+

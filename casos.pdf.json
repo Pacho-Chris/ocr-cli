@@ -1,0 +1,5 @@
+[
+  {"formato":"azul","anverso":"cedulas_prueba/cedulasAzules/original-anverso3.png","reverso":"cedulas_prueba/cedulasAzules/original-reverso3.png"},
+  {"formato":"amarilla","anverso":"cedulas_prueba/cedulasAmarillas/original-anverso1.png","reverso":"cedulas_prueba/cedulasAmarillas/original-reverso1.png"},
+  {"formato":"guayaquil","anverso":"cedulas_prueba/cedulasGuayaquil/orginal-anverso1.png","reverso":"cedulas_prueba/cedulasGuayaquil/original-reverso1.png"}
+]

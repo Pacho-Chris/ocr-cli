@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "tipo": "cedula",
+  "datos": {
+    "numero_cedula": "0000000000",
+    "nombres": "NOMBRES DE EJEMPLO",
+    "apellidos": "APELLIDOS DE EJEMPLO",
+    "sexo": "HOMBRE",
+    "nacionalidad": "ECUATORIANA",
+    "fecha_nacimiento": "2000-01-01",
+    "lugar_nacimiento": "AZUAY CUENCA",
+    "estado_civil": "SOLTERO",
+    "padre": "PADRE DE EJEMPLO",
+    "madre": "MADRE DE EJEMPLO",
+    "conyuge": "CONYUGE DE EJEMPLO",
+    "lugar_emision": "CUENCA",
+    "fecha_emision": "2020-01-01",
+    "fecha_vencimiento": "2030-01-01",
+    "codigo_dactilar": "A1234B5678",
+    "instruccion": "SUPERIOR"
+  },
+  "discrepancias": [
+    {
+      "campo": "nombres",
+      "fuente_usada": "qr",
+      "valor_usado": "NOMBRES DE EJEMPLO",
+      "valores": {
+        "ocr": "NOMBRES DE EJEMPL0",
+        "mrz": "NOMBRES DE EJEMPLO",
+        "qr": "NOMBRES DE EJEMPLO"
+      }
+    }
+  ]
+}

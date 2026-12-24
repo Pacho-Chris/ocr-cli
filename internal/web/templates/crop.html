@@ -1,0 +1,28 @@
+<dialog id="crop-modal" class="crop-modal" aria-labelledby="crop-title">
+  <div class="crop-modal-inner">
+    <div class="crop-modal-head">
+      <h3 id="crop-title">Ajustar recorte</h3>
+      <p class="crop-hint">Arrastrá las esquinas o usá las flechas del teclado.</p>
+    </div>
+    <p id="crop-status" class="crop-status"></p>
+    <div class="crop-stage-wrap">
+      <div class="crop-stage" id="crop-stage">
+        <img id="crop-image" alt="Imagen para recortar">
+        <svg class="crop-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <polygon id="crop-polygon" points=""></polygon>
+        </svg>
+        <button type="button" class="crop-handle" data-corner="0" aria-label="Esquina superior izquierda"></button>
+        <button type="button" class="crop-handle" data-corner="1" aria-label="Esquina superior derecha"></button>
+        <button type="button" class="crop-handle" data-corner="2" aria-label="Esquina inferior derecha"></button>
+        <button type="button" class="crop-handle" data-corner="3" aria-label="Esquina inferior izquierda"></button>
+      </div>
+    </div>
+    <div class="crop-actions">
+      <button type="button" id="crop-auto">Automático</button>
+      <button type="button" id="crop-full">Imagen completa</button>
+      <button type="button" id="crop-cancel">Cancelar</button>
+      <button type="button" id="crop-apply" class="primary-action">Aplicar</button>
+    </div>
+  </div>
+</dialog>
+

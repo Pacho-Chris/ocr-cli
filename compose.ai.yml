@@ -1,0 +1,28 @@
+services:
+  ollama:
+    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
+    command: ["serve"]
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
+
+  ocr-cli:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: slim
+    depends_on:
+      - ollama
+    environment:
+      OCR_AI_URL: http://ollama:11434
+      OCR_AI_MODEL: ${OCR_AI_MODEL:-glm-ocr:latest}
+    volumes:
+      - ./cedulas_prueba:/data:ro
+    working_dir: /data
+    entrypoint: ["ocr-cli"]
+    command: ["help"]
+
+volumes:
+  ollama-models:

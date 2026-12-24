@@ -1,0 +1,17 @@
+/ocr-cli
+.playwright-cli/
+cedulas_prueba/
+.env
+.env.*
+*.log
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.pdf
+*.tif
+*.tiff
+*-cedula.*
+resultado*.json
+salida*.json
+/privado/

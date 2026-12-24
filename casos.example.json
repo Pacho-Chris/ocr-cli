@@ -1,0 +1,9 @@
+[
+  {"formato":"azul","anverso":"cedulas_prueba/cedulasAzules/anverso1.jpg","reverso":"cedulas_prueba/cedulasAzules/reverso1.jpg"},
+  {"formato":"azul","anverso":"cedulas_prueba/cedulasAzules/anverso2.png","reverso":"cedulas_prueba/cedulasAzules/reverso2.png"},
+  {"formato":"azul","anverso":"cedulas_prueba/cedulasAzules/anverso3.png","reverso":"cedulas_prueba/cedulasAzules/reverso3.png"},
+  {"formato":"azul","anverso":"cedulas_prueba/cedulasAzules/anverso4.jpeg","reverso":"cedulas_prueba/cedulasAzules/reverso4.jpeg"},
+  {"formato":"azul","anverso":"cedulas_prueba/cedulasAzules/anverso5.jpg","reverso":"cedulas_prueba/cedulasAzules/reverso5.jpg"},
+  {"formato":"amarilla","anverso":"cedulas_prueba/cedulasAmarillas/anverso1.png","reverso":"cedulas_prueba/cedulasAmarillas/reverso1.png"},
+  {"formato":"guayaquil","anverso":"cedulas_prueba/cedulasGuayaquil/anverso1.png","reverso":"cedulas_prueba/cedulasGuayaquil/reverso1.png"}
+]

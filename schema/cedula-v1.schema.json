@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ocr-cli cédula v1",
+  "description": "Contrato JSON común de los comandos `ocr-cli cedula-<formato>`. Contiene los datos extraídos y las posibles discrepancias entre fuentes (QR, OCR y MRZ).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "tipo", "datos", "discrepancias"],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "tipo": {
+      "const": "cedula"
+    },
+    "datos": {
+      "$ref": "#/$defs/datos"
+    },
+    "discrepancias": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/discrepancia"
+      }
+    }
+  },
+  "$defs": {
+    "textoNullable": {
+      "type": ["string", "null"]
+    },
+    "fechaNullable": {
+      "type": ["string", "null"],
+      "format": "date"
+    },
+    "datos": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numero_cedula",
+        "nombres",
+        "apellidos",
+        "sexo",
+        "nacionalidad",
+        "fecha_nacimiento",
+        "lugar_nacimiento",
+        "estado_civil",
+        "padre",
+        "madre",
+        "conyuge",
+        "lugar_emision",
+        "fecha_emision",
+        "fecha_vencimiento",
+        "codigo_dactilar",
+        "instruccion"
+      ],
+      "properties": {
+        "numero_cedula": { "$ref": "#/$defs/textoNullable" },
+        "nombres": { "$ref": "#/$defs/textoNullable" },
+        "apellidos": { "$ref": "#/$defs/textoNullable" },
+        "sexo": { "$ref": "#/$defs/textoNullable" },
+        "nacionalidad": { "$ref": "#/$defs/textoNullable" },
+        "fecha_nacimiento": { "$ref": "#/$defs/fechaNullable" },
+        "lugar_nacimiento": { "$ref": "#/$defs/textoNullable" },
+        "estado_civil": { "$ref": "#/$defs/textoNullable" },
+        "padre": { "$ref": "#/$defs/textoNullable" },
+        "madre": { "$ref": "#/$defs/textoNullable" },
+        "conyuge": { "$ref": "#/$defs/textoNullable" },
+        "lugar_emision": { "$ref": "#/$defs/textoNullable" },
+        "fecha_emision": { "$ref": "#/$defs/fechaNullable" },
+        "fecha_vencimiento": { "$ref": "#/$defs/fechaNullable" },
+        "codigo_dactilar": { "$ref": "#/$defs/textoNullable" },
+        "instruccion": { "$ref": "#/$defs/textoNullable" }
+      }
+    },
+    "discrepancia": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["campo", "fuente_usada", "valor_usado", "valores"],
+      "properties": {
+        "campo": { "type": "string" },
+        "fuente_usada": {
+          "enum": ["qr", "ocr", "mrz", "ia"]
+        },
+        "valor_usado": { "type": "string" },
+        "valores": {
+          "type": "object",
+          "minProperties": 2,
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    }
+  }
+}

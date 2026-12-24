@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lector de cédula</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23085a87'/%3E%3Cpath stroke='white' fill='none' stroke-width='2' d='M6 13V7h6m8 0h6v6M6 19v6h6m8 0h6v-6M4 16h24'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/crop.css">
+  <script src="/static/htmx.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3M3 16v3q0 2 2 2h3m8 0h3q2 0 2-2v-3M2 12h20"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z M8.5 11.5l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+    <symbol id="doc" viewBox="0 0 24 24"><path d="M14 2H6q-2 0-2 2v16q0 2 2 2h12q2 0 2-2V8Zm0 0v6h6M8 12h8m-8 5h6"/></symbol>
+    <symbol id="adjust" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
+  </svg>
+  <header class="mast"><div class="wrap">
+    <span class="brand"><svg class="icon" aria-hidden="true"><use href="#scan"/></svg></span>
+    <div class="brand-copy">
+      <h1>Lector de cédula</h1>
+      <p>Identificación ecuatoriana</p>
+    </div>
+    <span class="local"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>Procesado en tu equipo</span>
+  </div></header>
+  <main class="wrap">
+    <div class="workspace">
+      <form id="form-cedula" hx-post="/procesar" hx-target="#resultado" hx-encoding="multipart/form-data" hx-disabled-elt="find button[type='submit']">
+        <fieldset class="formats">
+          <legend>Formato de cédula</legend>
+          <div class="choices">
+          {{range .Formatos}}
+            <label title="{{.Name}} ({{.Years}})">
+              <input type="radio" name="formato" value="{{.ID}}" data-web="{{.HasWeb}}"{{if .Selected}} checked{{end}} required>
+              <span class="mini {{.ID}}" aria-hidden="true"></span>
+              <span>{{if eq .ID "azul"}}Azul{{else if eq .ID "amarilla"}}Amarilla{{else if eq .ID "guayaquil"}}Guayaquil{{else}}{{.Name}}{{end}}</span>
+            </label>
+          {{end}}
+          </div>
+        </fieldset>
+        <div class="config-grid">
+          <label class="config-field">
+            <span>Lado de la cédula</span>
+            <select name="lado">
+              <option value="ambos" selected>Ambos (anverso y reverso)</option>
+              <option value="anverso">Solo anverso</option>
+              <option value="reverso">Solo reverso</option>
+            </select>
+          </label>
+          <label class="config-field">
+            <span>Motor de lectura</span>
+            <select name="motor">
+              <option value="ocr" selected>OCR (Tesseract)</option>
+              <option value="ia">IA local (GLM-OCR)</option>
+            </select>
+          </label>
+        </div>
+        <section class="photos">
+          <div class="row"><h2>Fotos de la cédula</h2><small>Máx. 25 MB por foto</small></div>
+          <div class="slots">
+            {{template "side" "anverso"}}
+            {{template "side" "reverso"}}
+          </div>
+        </section>
+        <p class="hint-line">En la cédula azul, el QR del reverso se consulta automáticamente. Las fotos no se envían a servicios externos.</p>
+        <input type="hidden" name="continuar_calidad" id="continuar-calidad" value="">
+        <button class="primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#scan"/></svg><span>Extraer datos</span></button>
+      </form>
+      <section class="reading" aria-label="Resultado">
+        <div class="row"><h2><svg class="icon" aria-hidden="true"><use href="#doc"/></svg>Resultado</h2><button type="button" id="reset" hidden>Nueva lectura</button></div>
+        <div id="empty">
+          <svg class="illustration" viewBox="0 0 200 150" aria-hidden="true">
+            <circle cx="99" cy="74" r="70" fill="#e7f3f7"/>
+            <g stroke="#7fb1c4" fill="none" stroke-width="1.6" stroke-linecap="round"><path d="M25 40h10m-5-5v10m135-13h8m-4-4v8M41 118h6m-3-3v6"/><circle cx="176" cy="90" r="2" fill="#7fb1c4"/></g>
+            <g transform="rotate(-9 100 75)"><rect x="43" y="37" width="111" height="72" rx="8" fill="#d9edf4" stroke="#8bbacc" stroke-width="1.6"/></g>
+            <rect x="45" y="42" width="112" height="72" rx="8" fill="#fff" stroke="#5da4bc" stroke-width="2"/>
+            <path d="M46 55H156" stroke="#c2e5ee" stroke-width="2"/>
+            <rect x="56" y="64" width="33" height="39" rx="4" fill="#e0f1f6"/>
+            <circle cx="72.5" cy="77" r="7" fill="#7eafc3"/><path d="M60 99q1-17 12.5-12Q84 82 85 99" fill="#7eafc3"/>
+            <path d="M100 70h41m-41 12h27m-27 12h33" stroke="#a6d5e2" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="m153 114 18 18" stroke="#2b6d84" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="138" cy="99" r="23" fill="#eef8fb" fill-opacity=".92" stroke="#2b6d84" stroke-width="4.5"/>
+            <path d="M125 98q1-10 11-12" fill="none" stroke="#6bbcd3" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <h3>Esperando las fotos</h3>
+          <p>Subí el anverso y el reverso de la cédula para ver los datos extraídos acá.</p>
+        </div>
+        <div id="resultado" tabindex="-1" aria-live="polite"></div>
+      </section>
+    </div>
+    <footer><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>Las copias temporales de las fotos se eliminan al terminar cada consulta.</footer>
+  </main>
+  {{template "crop.html"}}
+</body>
+</html>
+
+{{define "side"}}
+<div class="side" data-side="{{.}}">
+  <label class="slot" data-slot>
+    <input type="file" name="{{.}}" accept="image/*" required aria-label="Elegir foto del {{.}}">
+    <img class="slot-preview" alt="Vista previa del {{.}}">
+    <svg class="slot-quad" data-quad-overlay="{{.}}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points=""></polygon></svg>
+    <span class="slot-empty">
+      <svg class="card" viewBox="0 0 76 48" aria-hidden="true">
+        <rect x="1" y="1" width="74" height="46" rx="5" fill="#e0effb" stroke="currentColor" stroke-width="1.6"/>
+        {{if eq . "anverso"}}
+        <path d="M2 10h72" stroke="currentColor"/><circle cx="20" cy="23" r="6" fill="currentColor"/>
+        <path d="M10 39q0-9 10-9t10 9" fill="currentColor"/><path d="M38 20h26M38 28h19m-19 8h22" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+        {{else}}
+        <path d="M2 9h72v8H2z" fill="currentColor"/><path d="M11 25h25m-25 6h19m-19 7h52" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M46 22v10m4-10v10m3-10v10m5-10v10m5-10v10" stroke="currentColor" stroke-width="2"/>
+        {{end}}
+      </svg>
+      <strong>{{if eq . "anverso"}}Anverso{{else}}Reverso{{end}}</strong>
+      <span class="choose"><svg class="icon" aria-hidden="true"><use href="#upload"/></svg>Elegir foto</span>
+      <small>o arrastrala acá</small>
+    </span>
+    <span class="replace">Cambiar {{.}}</span>
+  </label>
+  <input type="hidden" name="{{.}}_quad" id="{{.}}_quad">
+  <div class="tools"><button type="button" data-crop="{{.}}" disabled>Ajustar recorte</button><button type="button" data-remove aria-label="Quitar {{.}}" hidden>Quitar</button></div>
+  <div id="deteccion-{{.}}" class="detect-status" role="status"></div>
+  <div id="calidad-{{.}}" class="quality-slot" role="status"></div>
+</div>
+{{end}}
