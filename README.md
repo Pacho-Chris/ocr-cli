@@ -1,21 +1,75 @@
-# ocr-cli — Cédula de identidad del Ecuador
+# OCR CLI · Lectura de cédulas ecuatorianas
 
-CLI en Go para extraer los datos de una cédula de identidad ecuatoriana. La
-acción principal recibe una o dos imágenes, prepara la tarjeta, ejecuta el OCR
-local, cruza las fuentes disponibles y entrega los datos comunes con las
-posibles discrepancias.
+Herramienta en Go para pasar los datos de una cédula a un formulario o sistema
+de gestión. Desde la terminal o una interfaz web local, recibe fotos del
+anverso o reverso, corrige la perspectiva y devuelve los campos en JSON.
+Si dos fuentes discrepan, indica qué valor eligió y conserva las alternativas
+para que una persona pueda revisarlas.
 
-- OCR local con Tesseract; opcionalmente GLM-OCR local mediante Ollama.
-- Rectificación automática de la tarjeta (detección robusta + homografía).
-- Extracción por plantillas, MRZ TD1, Code128 y QR.
-- En la **cédula azul**, si se lee el QR oficial se consulta automáticamente el
-  Registro Civil y se usa como fuente prioritaria.
-- Control de calidad con confirmación interactiva cuando la foto es dudosa.
-- Salida JSON estándar, solo datos, detallada o resumen de texto.
+Admite tres formatos: **azul, amarilla y variante de Guayaquil**.
+El reconocimiento de texto usa Tesseract o, de forma opcional, GLM-OCR con Ollama.
+
+> **Privacidad:** al procesar el reverso de una cédula azul con un QR oficial
+> legible, la herramienta intenta abrir el enlace del Registro Civil. Esta
+> consulta sale del equipo. Usa documentos autorizados y revisa las
+> [precauciones de uso](#privacidad-y-límites) antes de procesarlos.
+
+## Demostración con datos ficticios
+
+En este [ejemplo de salida](internal/output/testdata/cedula_v1.json), el OCR
+confundió la letra `O` con un cero. La respuesta simulada del QR aporta otra
+lectura. Así se registra la diferencia dentro de `discrepancias`:
+
+```json
+{
+  "campo": "nombres",
+  "fuente_usada": "qr",
+  "valor_usado": "NOMBRES DE EJEMPLO",
+  "valores": {
+    "ocr": "NOMBRES DE EJEMPL0",
+    "mrz": "NOMBRES DE EJEMPLO",
+    "qr": "NOMBRES DE EJEMPLO"
+  }
+}
+```
+
+Con Go y las dependencias del módulo instaladas, puedes probar la comparación
+de fuentes y el formato de salida sin fotos ni consultas al Registro Civil:
+
+```bash
+go test -v ./internal/merge ./internal/output -run 'TestBuildUsaQRYRegistraDiscrepancias|TestEstandarContratoGolden'
+```
+
+Estas pruebas usan lecturas simuladas. No miden la precisión del OCR sobre fotografías.
+
+## Cómo funciona
+
+```mermaid
+flowchart TD
+    A["Fotos desde la terminal o la web"] --> B["Evaluación de calidad y corrección de perspectiva"]
+    B --> C["Texto: Tesseract o GLM-OCR"]
+    B --> D["Reverso: zona de lectura mecánica y códigos"]
+    D -->|QR oficial de cédula azul| E["Consulta externa al Registro Civil"]
+    C --> F["Validación y comparación por campo"]
+    D --> F
+    E --> F
+    F --> G["Datos y discrepancias en JSON o texto"]
+```
+
+## Privacidad y límites
+
+- Para una demostración, usa los ejemplos sintéticos. Evita publicar fotos,
+  enlaces QR, diagnósticos o resultados reales en incidencias, registros o capturas.
+- Para leer solo el anverso sin consultar el QR, usa `-lado anverso` con el
+  motor `ocr`. Si eliges `ia`, verifica la dirección de Ollama: el servidor
+  configurado recibe recortes y, en ciertos casos, la imagen completa.
+- Revisa los campos antes de incorporarlos a otro sistema. Una lectura correcta
+  del texto no acredita la identidad del titular ni la autenticidad del documento.
+- Este proyecto es independiente del Registro Civil del Ecuador.
 
 ## Requisitos
 
-- Go con CGO habilitado y compilador C/C++.
+- Go (versión indicada en [`go.mod`](go.mod)) con CGO habilitado y compilador C/C++.
 - Tesseract instalado (binario, librerías y datos de idioma):
 
   ```bash
@@ -237,7 +291,7 @@ No evalúa la exactitud de los campos.
 ## Estructura
 
 ```text
-main.go                    CLI nueva: extracción, ayuda y utilidades
+main.go                    CLI: extracción, ayuda y utilidades
 internal/ai/               cliente Ollama, composición de recortes, parser y modos IA
 internal/card/             detección de tarjeta y homografía
 internal/scan/             preparación, preprocesado, OCR, MRZ y códigos
@@ -249,3 +303,11 @@ internal/quality/          métricas y control de calidad
 internal/web/              interfaz web local
 internal/photo/            recorte y mejora de fotos
 ```
+
+## Licencia
+
+El código original de Christian Pacho se distribuye bajo la [licencia MIT](LICENSE).
+Los recursos de terceros conservan sus propias licencias:
+[Archivo](internal/web/static/archivo-license.txt),
+[Plex](internal/web/static/plex-license.txt) y
+[htmx 2.0.4](https://github.com/bigskysoftware/htmx/blob/v2.0.4/LICENSE).
